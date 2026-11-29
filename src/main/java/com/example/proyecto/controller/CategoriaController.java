@@ -31,6 +31,20 @@ public class CategoriaController {
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(categoriaRepository.save(categoria));
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> actualizar(@PathVariable Long id, @RequestBody Categoria datos) {
+        if (datos.getNombreCategoria() == null || datos.getNombreCategoria().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "El nombre de la categoría es obligatorio"));
+        }
+        return categoriaRepository.findById(id)
+                .map(cat -> {
+                    cat.setNombreCategoria(datos.getNombreCategoria().trim());
+                    return ResponseEntity.ok(categoriaRepository.save(cat));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
 }
 
 
