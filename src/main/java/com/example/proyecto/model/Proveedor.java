@@ -32,4 +32,36 @@ public class Proveedor {
     public String getNombreProveedor() {
         return nombreProveedor;
     }
+
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public String getEmail(){
+        return email;
+    }
+
+    public String getDireccion(){
+        return direccion;
+    }
+
+    public void setIdProveedor(Long idProveedor) {
+        this.idProveedor = idProveedor;
+    }
+
+    public void setNombreProveedor(String nombreProveedor) {
+        this.nombreProveedor = nombreProveedor;
+    }
+
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
+    }
 }
