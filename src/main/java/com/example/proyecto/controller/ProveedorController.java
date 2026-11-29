@@ -32,4 +32,19 @@ public class ProveedorController {
         return ResponseEntity.status(HttpStatus.CREATED).body(proveedorRepository.save(proveedor));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<?> actualizar(@PathVariable Long id, @RequestBody Proveedor datos) {
+        if (datos.getNombreProveedor() == null || datos.getNombreProveedor().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "El nombre del proveedor es obligatorio"));
+        }
+        return proveedorRepository.findById(id)
+                .map(prov -> {
+                    prov.setNombreProveedor(datos.getNombreProveedor().trim());
+                    prov.setTelefono(datos.getTelefono());
+                    prov.setEmail(datos.getEmail());
+                    prov.setDireccion(datos.getDireccion());
+                    return ResponseEntity.ok(proveedorRepository.save(prov));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
 }
