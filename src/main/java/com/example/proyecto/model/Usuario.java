@@ -1,5 +1,6 @@
 package com.example.proyecto.model;
 
+import com.example.proyecto.enums.Rol;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
@@ -38,6 +39,9 @@ public class Usuario implements UserDetails {
     @Column(nullable = false)
     private Boolean verificado = false;
 
+    @Column(nullable = false)
+    private Rol rol;
+
     public Boolean getVerificado() {
         return verificado;
     }
@@ -67,5 +71,21 @@ public class Usuario implements UserDetails {
 
     public String getEmail() {
         return email;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public void setRol(Rol rol) {
+        this.rol = rol;
     }
 }
