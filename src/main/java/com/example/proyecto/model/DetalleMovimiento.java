@@ -35,4 +35,20 @@ public class DetalleMovimiento {
     public void setCantidad(Integer cantidad) {
         this.cantidad=cantidad;
     }
+
+    public Long getIdDetalleMovimiento() {
+        return idDetalleMovimiento;
+    }
+
+    public int getCantidad() {
+        return cantidad;
+    }
+
+    public Movimiento getMovimiento() {
+        return movimiento;
+    }
+
+    public Producto getProducto() {
+        return producto;
+    }
 }

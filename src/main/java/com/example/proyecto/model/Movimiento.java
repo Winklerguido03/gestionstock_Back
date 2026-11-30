@@ -35,4 +35,20 @@ public class Movimiento {
     public void setFecha (LocalDate fecha){
         this.fecha=fecha;
     }
+
+    public Long getIdMovimiento() {
+        return idMovimiento;
+    }
+
+    public LocalDate getFecha() {
+        return fecha;
+    }
+
+    public Tipo getTipo() {
+        return tipo;
+    }
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
 }
