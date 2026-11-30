@@ -1,14 +1,13 @@
 package com.example.proyecto.controller;
 
 import com.example.proyecto.dto.MovimientoRequestDTO;
+import com.example.proyecto.dto.MovimientoResponseDTO;
 import com.example.proyecto.model.Movimiento;
 import com.example.proyecto.service.impl.MovimientoServiceImpl;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -29,6 +28,11 @@ public class MovimientoController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
+    }
+
+    @GetMapping
+    public ResponseEntity<List<MovimientoResponseDTO>> obtenerHistorial() {
+        return ResponseEntity.ok(movimientoService.listarHistorial());
     }
 
 }

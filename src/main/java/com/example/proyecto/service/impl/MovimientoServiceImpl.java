@@ -14,8 +14,10 @@ import com.example.proyecto.repository.UsuarioRepository;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.proyecto.dto.MovimientoResponseDTO;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class MovimientoServiceImpl {
@@ -83,6 +85,22 @@ public class MovimientoServiceImpl {
         detalle.setProducto(producto);
         detalle.setCantidad(dto.cantidad());
         detalleMovimientoRepository.save(detalle);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MovimientoResponseDTO> listarHistorial() {
+        return detalleMovimientoRepository.findAll().stream()
+                .map(detalle -> new MovimientoResponseDTO(
+                        detalle.getMovimiento().getIdMovimiento(),
+                        detalle.getMovimiento().getFecha(),
+                        detalle.getMovimiento().getTipo().name(),
+                        detalle.getProducto().getNombreProducto(),
+                        detalle.getCantidad(),
+                        detalle.getMovimiento().getUsuario().getUsername()
+                ))
+                // Ordena del más reciente al más antiguo
+                .sorted((a, b) -> b.idMovimiento().compareTo(a.idMovimiento()))
+                .toList();
     }
 
 }
