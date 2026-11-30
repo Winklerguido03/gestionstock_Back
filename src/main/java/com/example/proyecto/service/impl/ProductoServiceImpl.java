@@ -89,4 +89,40 @@ public class ProductoServiceImpl {
                 proveedor.getNombreProveedor()
         );
     }
+
+
+    @Transactional
+    public ProductoResponseDTO actualizarProducto(Long id, ProductoRequestDTO dto) {
+        if (dto.nombreProducto() == null || dto.nombreProducto().isBlank()) {
+            throw new IllegalArgumentException("El nombre del producto es obligatorio");
+        }
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+
+        Categoria categoria = categoriaRepository.findById(dto.idCategoria())
+                .orElseThrow(() -> new IllegalArgumentException("Categoría no encontrada"));
+
+        Proveedor proveedor = proveedorRepository.findById(dto.idProveedor())
+                .orElseThrow(() -> new IllegalArgumentException("Proveedor no encontrado"));
+
+        producto.setNombreProducto(dto.nombreProducto().trim());
+        producto.setPrecioCompra(dto.precioCompra());
+        producto.setPrecioVenta(dto.precioVenta());
+        producto.setStock(dto.stock());
+        producto.setCategoria(categoria);
+        producto.setProveedor(proveedor);
+
+        Producto guardado = productoRepository.save(producto);
+        return new ProductoResponseDTO(
+                guardado.getIdProducto(),
+                guardado.getNombreProducto(),
+                guardado.getPrecioCompra(),
+                guardado.getPrecioVenta(),
+                guardado.getStock(),
+                categoria.getIdCategoria(),
+                categoria.getNombreCategoria(),
+                proveedor.getIdProveedor(),
+                proveedor.getNombreProveedor()
+        );
+    }
 }
