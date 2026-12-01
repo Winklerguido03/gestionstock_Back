@@ -12,10 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
@@ -37,6 +34,26 @@ public class AuthController {
     @Operation(summary = "Iniciar sesión y obtener JWT")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequest request) {
         return ResponseEntity.ok(authService.authenticate(request));
+    }
+
+    @GetMapping("/empleados")
+    public ResponseEntity<?> listarEmpleados(Authentication authentication) {
+        if (!esAdmin(authentication)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "Solo un administrador puede ver los empleados"));
+        }
+
+        var empleados = usuarioRepository.findAll().stream()
+                .filter(u -> u.getRol() == Rol.EMPLEADO)
+                .map(u -> Map.of(
+                        "id", u.getId(),
+                        "username", u.getUsername(),
+                        "email", u.getEmail(),
+                        "role", u.getRol().name()
+                ))
+                .toList();
+
+        return ResponseEntity.ok(empleados);
     }
 
     @PostMapping("/empleados")
@@ -73,4 +90,41 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Map.of("message", "Empleado registrado correctamente"));
     }
+
+    @PutMapping("/empleados/{id}")
+    public ResponseEntity<?> actualizarEmpleado(
+            @PathVariable Long id,
+            @RequestBody EmpleadoRequestDTO dto,
+            Authentication authentication) {
+
+        if (!esAdmin(authentication)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "Solo un administrador puede editar empleados"));
+        }
+
+        return usuarioRepository.findById(id).map(emp -> {
+            if (dto.username() == null || dto.username().isBlank() || dto.email() == null || dto.email().isBlank()) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Nombre y email son obligatorios"));
+            }
+
+            emp.setUsername(dto.username().trim());
+            emp.setEmail(dto.email().trim());
+
+            if (dto.password() != null && !dto.password().isBlank()) {
+                if (dto.password().length() < 4) {
+                    return ResponseEntity.badRequest().body(Map.of("message", "La contraseña debe tener al menos 4 caracteres"));
+                }
+                emp.setPassword(passwordEncoder.encode(dto.password()));
+            }
+
+            usuarioRepository.save(emp);
+            return ResponseEntity.ok(Map.of("message", "Empleado actualizado correctamente"));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    private boolean esAdmin(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().toUpperCase().contains("ADMIN"));
+    }
 }
+
