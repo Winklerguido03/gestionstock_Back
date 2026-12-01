@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
@@ -42,17 +43,9 @@ public class Usuario implements UserDetails {
     @Column(nullable = false)
     private Rol rol;
 
-    public Boolean getVerificado() {
-        return verificado;
-    }
-
-    public void setVerificado(Boolean verificado) {
-        this.verificado = verificado;
-    }
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        return List.of(new SimpleGrantedAuthority("ROLE_" + rol.name()), new SimpleGrantedAuthority(rol.name()));
     }
 
     @Override
@@ -72,6 +65,8 @@ public class Usuario implements UserDetails {
     public String getEmail() {
         return email;
     }
+
+    public Rol getRol(){return rol;}
 
     public void setUsername(String username) {
         this.username = username;

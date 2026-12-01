@@ -25,14 +25,11 @@ public class AuthController {
 
    private final AuthService authService;
    private final UsuarioRepository usuarioRepository;
-   private final Authentication authentication;
    private final PasswordEncoder passwordEncoder;
 
-
-    public AuthController(AuthService authService, UsuarioRepository usuarioRepository, Authentication authentication, Usuario usuario, PasswordEncoder passwordEncoder) {
+    public AuthController(AuthService authService, UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.authService = authService;
         this.usuarioRepository = usuarioRepository;
-        this.authentication = authentication;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -46,14 +43,16 @@ public class AuthController {
     public ResponseEntity<?> registrarEmpleado(@RequestBody EmpleadoRequestDTO dto, Authentication authentication) {
         // 1. Verificar que quien hace la petición sea ADMIN
         boolean esAdmin = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ADMIN"));
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMINISTRADOR") || a.getAuthority().equals("ADMINISTRADOR"));
         if (!esAdmin) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("message", "Solo un administrador puede registrar empleados"));
         }
 
         // 2. Validar datos básicos
-        if (dto.username() == null || dto.username().isBlank() || dto.password() == null || dto.password().length() < 4) {
+        if (dto.username() == null || dto.username().isBlank()
+                || dto.email() == null || dto.email().isBlank()
+                || dto.password() == null || dto.password().length() < 4) {
             return ResponseEntity.badRequest()
                     .body(Map.of("message", "Usuario obligatorio y contraseña de al menos 4 caracteres"));
         }
@@ -66,8 +65,9 @@ public class AuthController {
         // 3. Crear usuario con rol EMPLEADO y contraseña encriptada
         Usuario nuevoEmpleado = new Usuario();
         nuevoEmpleado.setUsername(dto.username().trim());
+        nuevoEmpleado.setEmail(dto.email().trim());
         nuevoEmpleado.setPassword(passwordEncoder.encode(dto.password()));
-        nuevoEmpleado.setRol(Rol.EMPLEADO); // Ajusta al nombre de tu Enum (ej: Rol.EMPLEADO)
+        nuevoEmpleado.setRol(Rol.EMPLEADO);
 
         usuarioRepository.save(nuevoEmpleado);
         return ResponseEntity.status(HttpStatus.CREATED)
