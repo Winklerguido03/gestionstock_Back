@@ -2,6 +2,7 @@ package com.example.proyecto.controller;
 
 import com.example.proyecto.model.Categoria;
 import com.example.proyecto.repository.CategoriaRepository;
+import com.example.proyecto.repository.ProductoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,9 +15,11 @@ import java.util.Map;
 public class CategoriaController {
 
     private final CategoriaRepository categoriaRepository;
+    private final ProductoRepository productoRepository;
 
-    public CategoriaController(CategoriaRepository categoriaRepository) {
+    public CategoriaController(CategoriaRepository categoriaRepository, ProductoRepository productoRepository) {
         this.categoriaRepository = categoriaRepository;
+        this.productoRepository = productoRepository;
     }
 
     @GetMapping
@@ -45,6 +48,18 @@ public class CategoriaController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> eliminar(@PathVariable Long id) {
+        if (!categoriaRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        if (productoRepository.existsByCategoriaIdCategoria(id)) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "No se puede eliminar la categoría porque tiene productos asociados."));
+        }
+        categoriaRepository.deleteById(id);
+        return ResponseEntity.ok(Map.of("message", "Categoría eliminada correctamente"));
+    }
 }
 
 

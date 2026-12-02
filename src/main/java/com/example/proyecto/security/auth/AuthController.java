@@ -122,6 +122,28 @@ public class AuthController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    @DeleteMapping("/empleados/{id}")
+    public ResponseEntity<?> eliminarEmpleado(@PathVariable Long id, Authentication authentication) {
+        if (!esAdmin(authentication)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "Solo un administrador puede eliminar empleados"));
+        }
+
+        return usuarioRepository.findById(id).map(emp -> {
+            if (emp.getRol() != Rol.EMPLEADO) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("message", "No se puede eliminar una cuenta de administrador"));
+            }
+            try {
+                usuarioRepository.delete(emp);
+                return ResponseEntity.ok(Map.of("message", "Empleado eliminado correctamente"));
+            } catch (Exception e) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("message", "No se puede eliminar el empleado porque tiene movimientos registrados en el historial."));
+            }
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
     private boolean esAdmin(Authentication authentication) {
         return authentication != null && authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().toUpperCase().contains("ADMIN"));

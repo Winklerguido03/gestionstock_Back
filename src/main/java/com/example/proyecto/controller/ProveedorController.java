@@ -1,6 +1,7 @@
 package com.example.proyecto.controller;
 
 import com.example.proyecto.model.Proveedor;
+import com.example.proyecto.repository.ProductoRepository;
 import com.example.proyecto.repository.ProveedorRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,9 +15,11 @@ import java.util.Map;
 public class ProveedorController {
 
     private final ProveedorRepository proveedorRepository;
+    private final ProductoRepository productoRepository;
 
-    public ProveedorController(ProveedorRepository proveedorRepository) {
+    public ProveedorController(ProveedorRepository proveedorRepository, ProductoRepository productoRepository) {
         this.proveedorRepository = proveedorRepository;
+        this.productoRepository = productoRepository;
     }
 
     @GetMapping
@@ -46,5 +49,18 @@ public class ProveedorController {
                     return ResponseEntity.ok(proveedorRepository.save(prov));
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> eliminar(@PathVariable Long id) {
+        if (!proveedorRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        if (productoRepository.existsByProveedorIdProveedor(id)) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "No se puede eliminar el proveedor porque tiene productos asociados."));
+        }
+        proveedorRepository.deleteById(id);
+        return ResponseEntity.ok(Map.of("message", "Proveedor eliminado correctamente"));
     }
 }
