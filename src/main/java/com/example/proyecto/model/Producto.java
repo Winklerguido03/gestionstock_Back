@@ -65,6 +65,10 @@ public class Producto {
         return proveedor;
     }
 
+    public void setIdProducto(Long idProducto) {
+        this.idProducto = idProducto;
+    }
+
     public void setStock(int stock) {
         this.stock=stock;
     }

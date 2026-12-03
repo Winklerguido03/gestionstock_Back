@@ -38,9 +38,6 @@ public class Usuario implements UserDetails {
     private String username;
 
     @Column(nullable = false)
-    private Boolean verificado = false;
-
-    @Column(nullable = false)
     private Rol rol;
 
     @Override
@@ -67,6 +64,10 @@ public class Usuario implements UserDetails {
     }
 
     public Rol getRol(){return rol;}
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public void setUsername(String username) {
         this.username = username;

@@ -56,7 +56,7 @@ public class ProveedorController {
         if (!proveedorRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
-        if (productoRepository.existsByProveedorIdProveedor(id)) {
+        if (productoRepository.existsByProveedorIdProveedor(Math.toIntExact(id))) {
             return ResponseEntity.badRequest()
                     .body(Map.of("message", "No se puede eliminar el proveedor porque tiene productos asociados."));
         }

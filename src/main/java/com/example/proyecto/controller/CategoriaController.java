@@ -53,7 +53,7 @@ public class CategoriaController {
         if (!categoriaRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
-        if (productoRepository.existsByCategoriaIdCategoria(id)) {
+        if (productoRepository.existsByCategoriaIdCategoria(Math.toIntExact(id))){
             return ResponseEntity.badRequest()
                     .body(Map.of("message", "No se puede eliminar la categoría porque tiene productos asociados."));
         }

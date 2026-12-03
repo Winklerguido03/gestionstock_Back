@@ -24,6 +24,10 @@ public class Movimiento {
     @JoinColumn(name = "usuario_idUsuario", nullable = false)
     private Usuario usuario;
 
+    public void setIdMovimiento(Long idMovimiento) {
+        this.idMovimiento = idMovimiento;
+    }
+
     public void setTipo(Tipo tipo) {
         this.tipo=tipo;
     }

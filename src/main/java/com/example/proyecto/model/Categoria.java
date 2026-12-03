@@ -26,4 +26,8 @@ public class Categoria {
     public void setNombreCategoria(String nombreCategoria) {
         this.nombreCategoria = nombreCategoria;
     }
+
+    public void setIdCategoria(long idCategoria) {
+        this.idCategoria=idCategoria;
+    }
 }

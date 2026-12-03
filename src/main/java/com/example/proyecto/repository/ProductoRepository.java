@@ -7,8 +7,8 @@ import java.util.Optional;
 
 public interface ProductoRepository extends JpaRepository<Producto,Long> {
 
-    boolean existsByCategoriaIdCategoria(Long idCategoria);
+    boolean existsByCategoriaIdCategoria(int idCategoria);
 
-    boolean existsByProveedorIdProveedor(Long idProveedor);
+    boolean existsByProveedorIdProveedor(int idProveedor);
 
 }
